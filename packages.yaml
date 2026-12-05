@@ -49,4 +49,13 @@ packages:
             sha256: b297f90be81fac62213574785acc9f5576e95221235eb2b71863e656e5739423
   fleetcfgd:
     repository: Bpoe/fleetcfg
-    unavailable: Published stable releases through v0.0.11 provide Debian packages named dscregd.
+    releases:
+      - tag: v0.0.12
+        version: "0.0.12"
+        assets:
+          amd64:
+            filename: fleetcfgd_0.0.12_amd64.deb
+            sha256: 92f7835641fc5bbd6d9df581fba3c404342a04414f43353f3fa3174ee22e89a0
+          arm64:
+            filename: fleetcfgd_0.0.12_arm64.deb
+            sha256: d01ceb6dd572004f7d17fae8112ac8a4df44ed60f6b1dad1d19b14c85f500101

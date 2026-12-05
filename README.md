@@ -12,9 +12,9 @@ The archive uses suite and codename `trixie`, component `main`, and origin and l
 | `dscd` | [Bpoe/dsc-reconciler v0.0.8](https://github.com/Bpoe/dsc-reconciler/releases/tag/v0.0.8) | GitHub asset digests and `SHA256SUMS` |
 | `dscpkg` | [Bpoe/dscpkg v0.0.5](https://github.com/Bpoe/dscpkg/releases/tag/v0.0.5) | GitHub asset digests and `SHA256SUMS` |
 | `fleetsyncd` | [Bpoe/fleetsync v0.0.5](https://github.com/Bpoe/fleetsync/releases/tag/v0.0.5) | GitHub asset digests and `SHA256SUMS` |
-| `fleetcfgd` | [Bpoe/fleetcfg releases](https://github.com/Bpoe/fleetcfg/releases) | Unavailable. Stable releases through `v0.0.11` ship Debian packages whose control metadata identifies them as `dscregd`. |
+| `fleetcfgd` | [Bpoe/fleetcfg v0.0.12](https://github.com/Bpoe/fleetcfg/releases/tag/v0.0.12) | GitHub asset digests and `SHA256SUMS` |
 
-The four available releases have verified packages for both architectures. Publication is blocked until `fleetcfgd` has matching stable assets for both architectures and those assets are pinned in the manifest.
+All five releases have verified packages for both architectures.
 
 ## GitHub setup
 
@@ -79,7 +79,7 @@ sudo apt install dsc dscd dscpkg fleetsyncd fleetcfgd
 
 1. Review the published stable upstream release. Record the exact tag, and for each architecture record the original asset filename and SHA-256. Cross-check upstream checksum files when published. You can inspect GitHub's asset metadata with `gh api repos/OWNER/REPO/releases/tags/TAG` and check the downloaded bytes with `sha256sum`.
 2. Read the actual package metadata with `dpkg-deb -f FILE.deb Package Version Architecture`. Use a quoted Debian `version` from that output. For example, the DSC filename includes `3.3.0-1` but its control metadata reports `3.3.0`.
-3. For a new package, add a mapping keyed by its Debian package name with its `repository` and a `releases` list. For an upgrade, add or replace a release entry. For `fleetcfgd`, replace `unavailable` with a `releases` list when the required assets exist. Every release entry must pin one asset per architecture.
+3. For a new package, add a mapping keyed by its Debian package name with its `repository` and a `releases` list. For an upgrade, add or replace a release entry. Every release entry must pin one asset per architecture.
 4. Keep old release entries in the list to retain those versions. APT can request a retained version with `apt install PACKAGE=VERSION`. Removing an entry removes its indexes and pool files from future deployments.
 
 Relevant pushes to `main` trigger publication automatically. To publish manually, open **Actions → APT repository → Run workflow**, select `main`, and run it. To restore a previous archive state, revert the manifest changes on `main` and let Actions regenerate and sign the archive with the current key. The original assets and their pinned bytes must still be available upstream. Clients with a version newer than the restored candidate may need to select the older version explicitly.
