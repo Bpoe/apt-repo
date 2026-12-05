@@ -1,0 +1,93 @@
+name: APT repository
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - packages.yaml
+      - scripts/**
+      - tests/**
+      - .github/workflows/apt.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'apt-publication' || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Install Trixie tooling
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends apt-utils ca-certificates curl git gpg gpg-agent gpgv python3 python3-yaml
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test with ephemeral signing keys and Trixie APT
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_UPSTREAM: "1"
+        run: python3 -m unittest discover -s tests -v
+      - name: Require all packages before publication
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: python3 scripts/repository.py check
+
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: test
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 20
+    environment: apt-signing
+    permissions:
+      contents: read
+    steps:
+      - name: Install Trixie tooling
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends apt-utils ca-certificates curl git gpg gpg-agent gpgv python3 python3-yaml
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download, verify and index packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/repository.py build _site
+      - name: Sign Release metadata
+        env:
+          APT_SIGNING_PRIVATE_KEY: ${{ secrets.APT_SIGNING_PRIVATE_KEY }}
+          APT_SIGNING_PASSPHRASE: ${{ secrets.APT_SIGNING_PASSPHRASE }}
+          APT_SIGNING_FINGERPRINT: ${{ vars.APT_SIGNING_FINGERPRINT }}
+          APT_PUBLIC_KEY: ${{ vars.APT_PUBLIC_KEY }}
+        run: python3 scripts/repository.py sign _site
+      - name: Verify signatures and download all pinned versions with APT
+        run: python3 -m tests.validate_repository _site
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy with GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
