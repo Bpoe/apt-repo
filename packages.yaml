@@ -1,0 +1,52 @@
+packages:
+  dsc:
+    repository: PowerShell/DSC
+    releases:
+      - tag: v3.3.0
+        version: "3.3.0"
+        assets:
+          amd64:
+            filename: dsc_3.3.0-1_amd64.deb
+            sha256: af949cd0dd27a573fd74c926edf57b9d2136063f361f11af88738e2df32487c8
+          arm64:
+            filename: dsc_3.3.0-1_arm64.deb
+            sha256: 4234fe80306a93e02c38c6ae09db412582cc9e36a11091678fbf715f2926a776
+  dscd:
+    repository: Bpoe/dsc-reconciler
+    releases:
+      - tag: v0.0.8
+        version: "0.0.8"
+        assets:
+          amd64:
+            filename: dscd_0.0.8_amd64.deb
+            sha256: bd07cdd50bfe4e7a494b2e2f59ee91ef83fd7a4e7e75a602f9c7bd9cd91daa9d
+          arm64:
+            filename: dscd_0.0.8_arm64.deb
+            sha256: 51f32d9bf80be5c198ff6bb4a4cd888c3e24323537cb2098b1b98418daf57ff3
+  dscpkg:
+    repository: Bpoe/dscpkg
+    releases:
+      - tag: v0.0.5
+        version: "0.0.5"
+        assets:
+          amd64:
+            filename: dscpkg_0.0.5_amd64.deb
+            sha256: 7c49219905f92730b31e24c857651e3c068bf3a33d6103da8bc0cec7b38e3bc0
+          arm64:
+            filename: dscpkg_0.0.5_arm64.deb
+            sha256: 986ce21456ebf28599885e879f6b07af4fa899cfb099c44351d5e4e58bf9cb96
+  fleetsyncd:
+    repository: Bpoe/fleetsync
+    releases:
+      - tag: v0.0.5
+        version: "0.0.5"
+        assets:
+          amd64:
+            filename: fleetsyncd_0.0.5_amd64.deb
+            sha256: 01a92bb6801bc1cdb98ff7c3bd53ac81e5a10488b28caac1c9ed272409acd245
+          arm64:
+            filename: fleetsyncd_0.0.5_arm64.deb
+            sha256: b297f90be81fac62213574785acc9f5576e95221235eb2b71863e656e5739423
+  fleetcfgd:
+    repository: Bpoe/fleetcfg
+    unavailable: Published stable releases through v0.0.11 provide Debian packages named dscregd.
