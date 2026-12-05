@@ -24,23 +24,37 @@ All five releases have verified packages for both architectures.
 
 ### Signing key
 
-Use a unique user ID for the key. GnuPG prompts for the key passphrase. Set `fingerprint` to the full fingerprint shown by the listing and verify it before exporting.
+Use a unique user ID for the key. GnuPG prompts for the key passphrase.
 
 ```sh
 gpg --quick-generate-key 'Bpoe APT Archive <archive@example.org>' ed25519 sign 2y
 gpg --list-keys --fingerprint 'Bpoe APT Archive'
 ```
 
-Use environment-scoped secrets and variables. The commands below assume a Bash session and an authenticated GitHub CLI. Run `gh secret set` for the passphrase interactively.
+Install the GitHub CLI on the machine holding the key and sign in with a GitHub account that can administer the repository. On Debian, run the following commands. If you're connected over SSH, complete the GitHub device login in your local browser using the URL and code shown in the terminal.
+
+```sh
+sudo apt-get update
+sudo apt-get install gh
+gh auth login --hostname github.com --git-protocol https --web
+```
+
+In Bash, replace the example value of `fingerprint` with the full fingerprint from GnuPG, with spaces removed. Enter the key passphrase interactively when prompted by `gh secret set`. Skip that command if the key has no passphrase.
 
 ```bash
-set -o pipefail
-gpg --armor --export-secret-keys "$fingerprint" |
-  gh secret set APT_SIGNING_PRIVATE_KEY --env apt-signing --repo Bpoe/apt-repo
-gh secret set APT_SIGNING_PASSPHRASE --env apt-signing --repo Bpoe/apt-repo
-gpg --armor --export "$fingerprint" |
-  gh variable set APT_PUBLIC_KEY --env apt-signing --repo Bpoe/apt-repo
-gh variable set APT_SIGNING_FINGERPRINT --env apt-signing --repo Bpoe/apt-repo --body "$fingerprint"
+fingerprint='REPLACE_WITH_YOUR_FULL_FINGERPRINT'
+export GPG_TTY="$(tty)"
+(
+  set -e -o pipefail
+  gh auth status --hostname github.com
+  gpg --list-secret-keys "$fingerprint"
+  gpg --armor --export-secret-keys "$fingerprint" |
+    gh secret set APT_SIGNING_PRIVATE_KEY --env apt-signing --repo Bpoe/apt-repo
+  gh secret set APT_SIGNING_PASSPHRASE --env apt-signing --repo Bpoe/apt-repo
+  gpg --armor --export "$fingerprint" |
+    gh variable set APT_PUBLIC_KEY --env apt-signing --repo Bpoe/apt-repo
+  gh variable set APT_SIGNING_FINGERPRINT --env apt-signing --repo Bpoe/apt-repo --body "$fingerprint"
+)
 ```
 
 `APT_SIGNING_PRIVATE_KEY` is the ASCII-armored secret export. `APT_SIGNING_PASSPHRASE` is required for a passphrase-protected key. `APT_PUBLIC_KEY` holds the ASCII-armored public key or rotation bundle. The signing step exports only public key material into `archive-keyring.asc` and verifies both signatures using the configured signing identity from that public keyring.
