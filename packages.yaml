@@ -59,3 +59,15 @@ packages:
           arm64:
             filename: fleetcfgd_0.0.12_arm64.deb
             sha256: d01ceb6dd572004f7d17fae8112ac8a4df44ed60f6b1dad1d19b14c85f500101
+  secstore:
+    repository: Bpoe/secstore
+    releases:
+      - tag: v0.0.1
+        version: "0.0.1"
+        assets:
+          amd64:
+            filename: secstore_0.0.1_amd64.deb
+            sha256: 0cf2a08bfc159dc3c49786d231c4b6f791613e14d2274114961f3861e40ee6bf
+          arm64:
+            filename: secstore_0.0.1_arm64.deb
+            sha256: 82d9e74f0f1c4dcf85eb9b4f5393c4bb91e57fda2fe552a5727ec6d706dc12f2
