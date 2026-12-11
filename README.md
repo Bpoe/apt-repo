@@ -4,7 +4,7 @@ This repository distributes upstream Debian packages for DSC and related tools o
 
 The archive uses suite and codename `trixie`, component `main`, and origin and label `Bpoe`. Package files go under `pool/main/`; the two architecture indexes and signed metadata go under `dists/trixie/`. APT can fetch the indexes by SHA-256. Every deployment is built from scratch, so by-hash URLs for older indexes and pool URLs for removed versions may disappear when a new deployment replaces the old one.
 
-## Initial upstream releases
+## Current upstream releases
 
 | Debian package | Stable upstream tag | Upstream checksums |
 | --- | --- | --- |
@@ -13,8 +13,9 @@ The archive uses suite and codename `trixie`, component `main`, and origin and l
 | `dscpkg` | [Bpoe/dscpkg v0.0.5](https://github.com/Bpoe/dscpkg/releases/tag/v0.0.5) | GitHub asset digests and `SHA256SUMS` |
 | `fleetsyncd` | [Bpoe/fleetsync v0.0.5](https://github.com/Bpoe/fleetsync/releases/tag/v0.0.5) | GitHub asset digests and `SHA256SUMS` |
 | `fleetcfgd` | [Bpoe/fleetcfg v0.0.12](https://github.com/Bpoe/fleetcfg/releases/tag/v0.0.12) | GitHub asset digests and `SHA256SUMS` |
+| `secstore` | [Bpoe/secstore v0.0.2](https://github.com/Bpoe/secstore/releases/tag/v0.0.2) | GitHub asset digests and `SHA256SUMS` |
 
-All five releases have verified packages for both architectures.
+All listed releases have verified packages for both architectures.
 
 ## GitHub setup
 
@@ -86,7 +87,7 @@ Signed-By: /etc/apt/keyrings/bpoe.asc
 
 ```sh
 sudo apt update
-sudo apt install dsc dscd dscpkg fleetsyncd fleetcfgd
+sudo apt install dsc dscd dscpkg fleetsyncd fleetcfgd secstore
 ```
 
 ## Manage package versions
@@ -107,4 +108,4 @@ python3 -m unittest discover -s tests -v
 TEST_UPSTREAM=1 python3 -m unittest discover -s tests -v
 ```
 
-The tests use temporary keys and disposable APT configuration. Fixture coverage includes all five package names on both architectures and two retained DSC versions. The live test uses the available upstream packages. The publishing job additionally checks the complete signed artifact before upload, including both signatures, the exact indexes, APT updating with `Signed-By`, by-hash requests, and authenticated downloads for each pinned version.
+The tests use temporary keys and disposable APT configuration. Fixture coverage includes both architectures and two retained DSC versions. The live test uses the available upstream packages. The publishing job additionally checks the complete signed artifact before upload, including both signatures, the exact indexes, APT updating with `Signed-By`, by-hash requests, and authenticated downloads for each pinned version.
