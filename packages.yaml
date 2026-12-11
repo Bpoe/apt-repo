@@ -62,6 +62,15 @@ packages:
   secstore:
     repository: Bpoe/secstore
     releases:
+      - tag: v0.0.2
+        version: "0.0.2"
+        assets:
+          amd64:
+            filename: secstore_0.0.2_amd64.deb
+            sha256: 2fa40b6fa73336a62741dc8422a1472947f1e5e6dddf571261c9f6401600e9fd
+          arm64:
+            filename: secstore_0.0.2_arm64.deb
+            sha256: eff69262e965e1f854dcdc43e330061222034dc8994104ca08af229c08b5ae38
       - tag: v0.0.1
         version: "0.0.1"
         assets:
